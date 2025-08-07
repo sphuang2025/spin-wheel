@@ -1,7 +1,7 @@
 const prizes = [
   "王品兌換券",
   "再接再厲",
-  "路邊攤滷肉飯一份",
+  "路邊攤滷肉飯一碗",
   "再接再厲",
   "50箱無糖可口可樂",
   "再接再厲",
@@ -33,7 +33,9 @@ const segmentCount = prizes.length;
 
 let startAngle = 0;
 let spinning = false;
-let hasSpun = false;  // 新增判斷是否第一次轉
+let hasspun = false;
+
+
 
 function drawWheel() {
   const arc = (2 * Math.PI) / segmentCount;
@@ -54,8 +56,8 @@ function drawWheel() {
     ctx.fillStyle = "#2d3436";
     ctx.font = "14px Arial";
     ctx.translate(
-      centerX + Math.cos(angle + arc / 2) * radius * 0.65,
-      centerY + Math.sin(angle + arc / 2) * radius * 0.65
+      centerX + Math.cos(angle + arc / 2) * radius * 0.85,
+      centerY + Math.sin(angle + arc / 2) * radius * 0.85
     );
     ctx.rotate(angle + arc / 2 + Math.PI / 2);
     ctx.textAlign = "center";
@@ -69,11 +71,11 @@ function drawWheel() {
       img.onload = () => {
         ctx.save();
         ctx.translate(
-          centerX + Math.cos(angle + arc / 2) * radius * 0.4,
-          centerY + Math.sin(angle + arc / 2) * radius * 0.4
+          centerX + Math.cos(angle + arc / 2) * radius * 0.6,
+          centerY + Math.sin(angle + arc / 2) * radius * 0.6
         );
         ctx.rotate(angle + arc / 2 + Math.PI / 2);
-        ctx.drawImage(img, -20, -20, 40, 40);
+        ctx.drawImage(img, -30, -30,60, 60);
         ctx.restore();
       };
     })(i);
@@ -83,16 +85,10 @@ function drawWheel() {
 function spin() {
   if (spinning) return;
   spinning = true;
+  
 
   const arc = (2 * Math.PI) / segmentCount;
-  let prizeIndex;
-
-  if (!hasSpun) {
-    prizeIndex = 7;  // 第一次必中Galaxy Z Flip7（index 7）
-    hasSpun = true;
-  } else {
-    prizeIndex = Math.floor(Math.random() * segmentCount);
-  }
+  let prizeIndex = 1;
 
   // 轉盤停止角度修正（改用減法避免錯位）
   const stopAngle = 5 * 2 * Math.PI - (prizeIndex * arc + arc / 2);
@@ -102,7 +98,7 @@ function spin() {
     if (!start) start = timestamp;
     const elapsed = timestamp - start;
 
-    const duration = 4000;
+    const duration = 8000;
     if (elapsed < duration) {
       const easeOut = 1 - Math.pow(1 - elapsed / duration, 3);
       startAngle = easeOut * stopAngle;
@@ -112,23 +108,48 @@ function spin() {
       startAngle = stopAngle % (2 * Math.PI);
       drawWheel();
       showResult(prizeIndex);
-      spinning = false;
     }
   }
   requestAnimationFrame(animate);
 }
 
 function showResult(index) {
-  result.innerHTML =
-    `🎉 恭喜中獎！<br>${prizes[index]}<br><br>` +
-    `爸，其實這不是詐騙網站。<br>這是我和哥哥一起準備的父親節禮物！<br><br>` +
-    `你曾經說過小時候差點被詐騙很讓你印象深刻，<br>所以今年，我決定讓你「被詐騙一次」——但這次是真的！<br><br>` +
-    `謝謝你這些年來為我們遮風擋雨，<br>換我們送你一點驚喜 ❤️`;
+  const resultDiv = document.getElementById("result");
+  const prizeImg = document.getElementById("prize-img");
+
+  resultDiv.innerHTML = `
+    🎉 恭喜中獎！🎉<br>${prizes[7]}<br><br>
+    爸，其實這不是詐騙網站。這是我和哥哥一起準備的父親節禮物！<br><br>
+    謝謝你這些年來為我們遮風擋雨，換我們送你一點驚喜 ❤️
+  `;
+  resultDiv.style.visibility = "visible";
+
+
   prizeImg.style.display = "block";
-  prizeImg.src = imageList[index];
+  prizeImg.src = imageList[7];
 }
 
-spinBtn.addEventListener("click", spin);
+
+
+spinBtn.addEventListener("click", () => {
+  spin()
+  
+  if (!hasspun){
+    spinBtn.textContent = "正在抽獎...";
+    spinBtn.style.backgroundColor = "#6c5ce7"; // purple
+    spinBtn.style.color = "white";
+
+    // After 4 seconds, reset
+    setTimeout(() => {
+      spinBtn.textContent = "您已中獎";
+      spinBtn.style.backgroundColor = "#757978ff"; // original red
+      spinBtn.style.color = "white";
+    }, 8000);
+    hasspun = true;
+
+  }
+
+});
 
 // 初始畫面
 drawWheel();
